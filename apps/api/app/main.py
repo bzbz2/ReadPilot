@@ -1,0 +1,36 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import get_settings
+from app.db import Database, close_db, get_db
+
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    await close_db()
+
+
+app = FastAPI(title="ReadPilot API", version="0.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+DB = Annotated[Database, Depends(get_db)]
+
+
+@app.get("/healthz")
+async def healthz(db: DB) -> dict[str, str]:
+    await db.fetch_val("select 1")
+    return {"status": "ok", "db": settings.db_driver}
