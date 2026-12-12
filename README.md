@@ -8,10 +8,22 @@ Monorepo:
 
 Plan: `~/.wibey/plans/readpilot_phase1.plan.md`
 
+## Working with AI coding agents
+
+Based on [vibe-coding-kit](https://github.com/arzzahid66/vibe-coding-kit):
+- `AGENTS.md`: project rules for any AI agent (`CLAUDE.md` imports it for Claude Code).
+- `docs/PROGRESS.md`: session log. Read it first, update it last.
+- `docs/specs/`: one spec per feature, written before the code (`/plan-feature <idea>`).
+- `docs/decisions/`: why we chose X. `docs/SECURITY-CHECKLIST.md`: run before each release.
+- `.claude/`: slash commands (`/plan-feature`, `/review`, `/security-check`, `/handoff`),
+  a `security-reviewer` subagent, and guardrails (no reading `.env`, no force-push, no `rm -rf`).
+- `PROMPTS.md`: copy-paste prompts for other AI tools.
+- `make check` = lint + tests + secret scan. Must pass before any change is "done".
+
 ## Cost
 
 $0 except OpenAI: Neon Free, Pinecone Starter, Cloudflare R2 free tier, Clerk Free,
-Resend Free, Vercel Hobby, Render Free, GitHub Actions (scheduler + CI). Public PyPI/npm only.
+SMTP email, Vercel Hobby, Render Free, GitHub Actions (scheduler + CI). Public PyPI/npm only.
 
 ## Setup
 
