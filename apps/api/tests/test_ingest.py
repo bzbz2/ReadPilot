@@ -29,3 +29,9 @@ def test_long_word_does_not_loop_forever() -> None:
 def test_not_a_pdf_raises_user_message() -> None:
     with pytest.raises(IngestError, match="could not be read"):
         extract_pages(b"%PDF-1.4 garbage")
+
+
+def test_each_page_start_is_marked() -> None:
+    chunks = chunk_pages(["alpha beta", "", "gamma delta"])
+    assert chunks[0].text == "[p.1] alpha beta [p.3] gamma delta"
+    assert (chunks[0].page_start, chunks[0].page_end) == (1, 3)

@@ -52,8 +52,16 @@ def extract_pages(pdf: bytes) -> list[str]:
 def chunk_pages(
     pages: list[str], max_chars: int = CHUNK_CHARS, overlap_chars: int = OVERLAP_CHARS
 ) -> list[ChunkData]:
-    """Split page texts into overlapping chunks, remembering which pages each covers."""
-    words = [(w, n) for n, text in enumerate(pages, start=1) for w in text.split()]
+    """Split page texts into overlapping chunks, remembering which pages each covers.
+
+    The first word of each page carries a "[p.N]" marker, so the tutor can cite exact pages
+    inside a chunk that spans several.
+    """
+    words = [
+        (f"[p.{n}] {w}" if i == 0 else w, n)
+        for n, text in enumerate(pages, start=1)
+        for i, w in enumerate(text.split())
+    ]
     chunks: list[ChunkData] = []
     start = 0
     while start < len(words):
