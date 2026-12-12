@@ -53,6 +53,19 @@ async def embed(texts: list[str]) -> list[list[float]]:
     return out
 
 
+async def chat(messages: list[dict[str, str]]) -> tuple[str, int | None]:
+    """One chat completion with MODEL_CHAT. Returns (text, total tokens)."""
+    model = get_settings().model_chat
+    if not model:
+        raise RuntimeError("MODEL_CHAT is not set")
+    resp = await openai_client().chat.completions.create(
+        model=model,
+        messages=messages,  # type: ignore[arg-type]
+    )
+    tokens = resp.usage.total_tokens if resp.usage else None
+    return resp.choices[0].message.content or "", tokens
+
+
 async def r2_put(key: str, data: bytes, content_type: str) -> None:
     bucket = get_settings().r2_bucket
     await asyncio.to_thread(

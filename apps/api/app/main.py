@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import Database, close_db, get_db
-from app.routes import books
+from app.routes import books, chat
 
 # Use the OS trust store for every HTTPS client (OpenAI, Pinecone, R2), so TLS works
 # behind proxies that inspect traffic.
@@ -36,6 +36,7 @@ app.add_middleware(
 DB = Annotated[Database, Depends(get_db)]
 
 app.include_router(books.router)
+app.include_router(chat.router)
 
 
 @app.get("/healthz")

@@ -4,6 +4,21 @@ AI: read this before starting. Before `/clear`, run `/handoff` to add an entry.
 
 ---
 
+## 2026-12-12 · feat/ask-question
+- **Done:** Spec 002 (ask a question): `app/tutor.py` (search + prompt + citation check),
+  `clients.chat()`, `app/routes/chat.py` (`POST /books/{id}/ask`,
+  `GET /books/{id}/conversations/{cid}/messages`). 26 new tests. No migration needed.
+- **State:** ruff + pytest (65 tests) + gitleaks all pass. New OpenAI key works. Live test
+  through the real API (Neon + OpenAI + Pinecone, `DEV_USER_ID`): ingest → ready; answers cite
+  the right pages; follow-ups use history; current page is used; off-topic → no citations.
+  Test data removed. `make` isn't installed on this Windows machine: ran the 3 check steps by hand.
+- **Decisions:** live test used `MODEL_CHAT=gpt-5.4-mini` as a one-off env var; `.env` was not touched.
+- **Next step:** user sets `MODEL_CHAT` (and `MODEL_SMALL`) in `.env`; add R2 keys so uploads
+  work end to end; Clerk keys (`CLERK_JWKS_URL`, `CLERK_ISSUER`) postponed by user. Then start
+  `apps/web` (Node 24 is now installed).
+- **Open questions:** chunk text has no page markers, so a chunk covering pages 1–3 can only be
+  cited as "pp. 1-3". Add page markers in `ingest.py` for exact page citations?
+
 ## 2026-12-12 · feat/book-upload
 - **Done:** Local dev mode without Clerk: `DEV_USER_ID` (in `app/config.py`, used in `app/auth.py`).
   Only works while Clerk isn't configured. 3 new tests.
