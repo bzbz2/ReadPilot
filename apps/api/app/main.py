@@ -2,11 +2,17 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import truststore
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import Database, close_db, get_db
+from app.routes import books
+
+# Use the OS trust store for every HTTPS client (OpenAI, Pinecone, R2), so TLS works
+# behind proxies that inspect traffic.
+truststore.inject_into_ssl()
 
 settings = get_settings()
 
@@ -28,6 +34,8 @@ app.add_middleware(
 )
 
 DB = Annotated[Database, Depends(get_db)]
+
+app.include_router(books.router)
 
 
 @app.get("/healthz")

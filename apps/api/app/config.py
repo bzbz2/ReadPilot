@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     clerk_jwks_url: str = ""
     clerk_issuer: str = ""
     clerk_webhook_secret: str = ""
+    # Local development only: with no Clerk settings, every request acts as this user id.
+    # Ignored when Clerk is configured. Never set it on a deployed server.
+    dev_user_id: str = ""
 
     openai_api_key: str = ""
     model_chat: str = ""
@@ -59,8 +62,11 @@ class Settings(BaseSettings):
     r2_secret_access_key: str = ""
     r2_bucket: str = "readpilot-dev"
 
-    resend_api_key: str = ""
-    brief_from_email: str = "ReadPilot <onboarding@resend.dev>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    brief_from_email: str = ""
     brief_reply_to: str = ""
     admin_email: str = ""
 
