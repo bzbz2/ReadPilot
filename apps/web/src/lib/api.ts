@@ -43,6 +43,25 @@ export interface Answer {
   citations: number[];
 }
 
+export interface Chapter {
+  title: string;
+  page_start: number;
+  page_end: number;
+}
+
+export interface Summary {
+  summary: string;
+  citations: number[];
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  answer_index: number;
+  explanation: string;
+  page: number | null;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -108,6 +127,15 @@ export const api = {
     call<Bookmark>(`/books/${id}/bookmarks`, { method: "POST", body: json({ page_no, label }) }),
   deleteBookmark: (id: string, bookmarkId: string) =>
     call<void>(`/books/${id}/bookmarks/${bookmarkId}`, { method: "DELETE" }),
+
+  chapters: (id: string) => call<Chapter[]>(`/books/${id}/chapters`),
+  summary: (id: string, page_start: number, page_end: number) =>
+    call<Summary>(`/books/${id}/summary`, { method: "POST", body: json({ page_start, page_end }) }),
+  quiz: (id: string, page_start: number, page_end: number, count = 5) =>
+    call<{ questions: QuizQuestion[] }>(`/books/${id}/quiz`, {
+      method: "POST",
+      body: json({ page_start, page_end, count }),
+    }),
 
   ask: (id: string, question: string, page?: number, conversation_id?: string | null) =>
     call<Answer>(`/books/${id}/ask`, {

@@ -122,3 +122,22 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: 
     border-radius: 999px; padding: 12px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.2);
   }
 }
+
+/* Side panel tabs + Learn */
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-radius: 8px 8px 0 0; background: none; color: var(--muted); padding: 6px 14px; }
+.tabs button[aria-selected="true"] { color: var(--brand); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brand); }
+.tab-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tab-body[hidden] { display: none; }
+.learn { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.learn select { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.learn .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.learn .row input { width: 70px; padding: 4px 6px; }
+.learn-body { flex: 1; overflow: auto; margin-top: 12px; }
+.question { font-weight: 600; margin: 6px 0 10px; }
+.option { display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 8px 12px; }
+.option.right { border-color: var(--ok); background: #e8f5ec; color: var(--ok); opacity: 1; }
+.option.wrong { border-color: var(--bad); background: #fdecea; color: var(--bad); opacity: 1; }
+.explain { margin-top: 8px; padding: 10px 12px; background: #f1f0ec; border-radius: 10px; }
+.score { text-align: center; padding: 20px 0; }
+.score .big { font-size: 40px; font-weight: 700; color: var(--brand); }

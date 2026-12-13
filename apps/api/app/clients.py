@@ -53,14 +53,18 @@ async def embed(texts: list[str]) -> list[list[float]]:
     return out
 
 
-async def chat(messages: list[dict[str, str]]) -> tuple[str, int | None]:
-    """One chat completion with MODEL_CHAT. Returns (text, total tokens)."""
+async def chat(messages: list[dict[str, str]], *, json: bool = False) -> tuple[str, int | None]:
+    """One chat completion with MODEL_CHAT. Returns (text, total tokens).
+
+    json=True asks the model for a single JSON object (the prompt must mention JSON).
+    """
     model = get_settings().model_chat
     if not model:
         raise RuntimeError("MODEL_CHAT is not set")
     resp = await openai_client().chat.completions.create(
         model=model,
         messages=messages,  # type: ignore[arg-type]
+        response_format={"type": "json_object"} if json else {"type": "text"},
     )
     tokens = resp.usage.total_tokens if resp.usage else None
     return resp.choices[0].message.content or "", tokens

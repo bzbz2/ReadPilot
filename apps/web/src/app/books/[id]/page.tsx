@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ChatPanel from "@/components/ChatPanel";
+import LearnPanel from "@/components/LearnPanel";
 import { api, type Book, type Bookmark } from "@/lib/api";
 
 const SAVE_DELAY_MS = 1500;
@@ -16,6 +17,7 @@ export default function Reader() {
   const [marks, setMarks] = useState<Bookmark[]>([]);
   const [error, setError] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
+  const [tab, setTab] = useState<"ask" | "learn">("ask");
   const textBox = useRef<HTMLDivElement>(null);
 
   // Load the book, where the reader stopped, and their bookmarks.
@@ -165,7 +167,21 @@ export default function Reader() {
       </section>
 
       <section className={`pane card chat-pane${chatOpen ? " open" : ""}`}>
-        {page !== null && <ChatPanel bookId={id} page={page} goTo={goTo} />}
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "ask"} onClick={() => setTab("ask")}>
+            Ask
+          </button>
+          <button role="tab" aria-selected={tab === "learn"} onClick={() => setTab("learn")}>
+            Learn
+          </button>
+        </div>
+        {/* Both stay mounted so switching tabs keeps the chat and any quiz in progress. */}
+        <div className="tab-body" hidden={tab !== "ask"}>
+          {page !== null && <ChatPanel bookId={id} page={page} goTo={goTo} />}
+        </div>
+        <div className="tab-body" hidden={tab !== "learn"}>
+          {page !== null && <LearnPanel bookId={id} page={page} pagesCount={pages} goTo={goTo} />}
+        </div>
       </section>
       <button className="primary chat-toggle" onClick={() => setChatOpen((o) => !o)}>
         {chatOpen ? "Close" : "Ask tutor"}

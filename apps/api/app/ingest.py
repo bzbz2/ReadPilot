@@ -49,6 +49,27 @@ def extract_pages(pdf: bytes) -> list[str]:
         raise IngestError("This file could not be read as a PDF.") from e
 
 
+def extract_toc(pdf: bytes) -> list[dict[str, Any]]:
+    """Top-level chapters from the PDF outline as [{title, page}] (1-based), or [] if none.
+
+    Outlines are often broken; any problem just means no chapters, never a failed book.
+    """
+    try:
+        reader = PdfReader(io.BytesIO(pdf))
+        toc: dict[int, str] = {}
+        for item in reader.outline:
+            if isinstance(item, list):  # nested sub-sections
+                continue
+            title = str(item.title or "").replace("\x00", "").strip()[:200]
+            page = reader.get_destination_page_number(item) + 1
+            if title and 1 <= page <= len(reader.pages) and page not in toc:
+                toc[page] = title
+        return [{"title": t, "page": p} for p, t in sorted(toc.items())]
+    except Exception:
+        log.warning("could not read the PDF outline", exc_info=True)
+        return []
+
+
 def chunk_pages(
     pages: list[str], max_chars: int = CHUNK_CHARS, overlap_chars: int = OVERLAP_CHARS
 ) -> list[ChunkData]:
@@ -92,6 +113,7 @@ async def process_book(db: Database, book_id: uuid.UUID, user_id: str, pdf: byte
             update(Book).where(where).values(status="processing", processing_started_at=func.now())
         )
         pages = await asyncio.to_thread(extract_pages, pdf)
+        toc = await asyncio.to_thread(extract_toc, pdf)
         if not any(pages):
             raise IngestError("No text found in this PDF. Scanned books aren't supported yet.")
         chunks = chunk_pages(pages)
@@ -140,7 +162,11 @@ async def process_book(db: Database, book_id: uuid.UUID, user_id: str, pdf: byte
         await db.transaction(
             [delete(Chunk).where(Chunk.book_id == book_id)]
             + [insert(Chunk).values(b) for b in _batches(chunk_rows)]
-            + [update(Book).where(where).values(status="ready", pages_count=len(pages), error=None)]
+            + [
+                update(Book)
+                .where(where)
+                .values(status="ready", pages_count=len(pages), toc=toc, error=None)
+            ]
         )
         log.info("book %s ready: %d pages, %d chunks", book_id, len(pages), len(chunks))
     except Exception as e:

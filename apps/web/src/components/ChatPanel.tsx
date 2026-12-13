@@ -15,7 +15,7 @@ const QUICK = [
 const CITE = /\[(?:p|pp|page)\.?\s*(\d+)(?:\s*[-–]\s*\d+)?\]/gi;
 
 /** Turn "[p. 12]" in an answer into buttons that jump to that page. */
-function withCitations(text: string, goTo: (page: number) => void) {
+export function withCitations(text: string, goTo: (page: number) => void) {
   const parts: React.ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(CITE)) {

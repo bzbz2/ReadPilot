@@ -4,6 +4,23 @@ AI: read this before starting. Before `/clear`, run `/handoff` to add an entry.
 
 ---
 
+## 2026-12-13 · feat/learning
+- **Done:** Spec 005 (chapter summaries & quizzes). API: chapters from the PDF outline saved to
+  `books.toc` (`ingest.extract_toc`), `app/learning.py`, `app/routes/learning.py`
+  (`GET /chapters`, `POST /summary`, `POST /quiz`), `clients.chat(json=True)`. 25 new tests.
+  Web: "Ask | Learn" tabs in the reader, `src/components/LearnPanel.tsx` (chapter/page picker,
+  summary with page links, one-question-at-a-time quiz with explanations and final score).
+- **State:** API: ruff + 105 tests + gitleaks pass. Web: `tsc` + `next build` pass. Live: a 6-page
+  PDF with a 2-chapter outline → chapters 1–3 / 4–6; summary cites p.1–3; quiz on p.4–6 checked in
+  Chrome (wrong answer shown red/green, page link jumps, tabs keep the quiz, score 4/5).
+  Test books b002 + b005 (`live_test_user`) are still in Neon/Pinecone.
+- **Decisions:** books processed before this have no chapters (`toc` empty) → the Learn tab shows
+  a page-range picker; reprocess to get chapters. Quiz results are not saved yet.
+  `uvicorn --reload` hung once on Windows; restart the API if new routes return 404.
+- **Next step:** user: `MODEL_CHAT` + R2 keys in `.env`, Clerk sign-in. Then spaced repetition
+  (save quiz results, review after 1/3/7 days; needs a migration) or the daily brief (§2.5).
+- **Open questions:** none new.
+
 ## 2026-12-13 · feat/ask-question
 - **Done:** Exact page citations (`[p.N]` markers in chunks, `app/ingest.py`). Spec 003: reading
   progress + bookmarks (`app/routes/reading.py`, 15 tests). Spec 004: the web app (`apps/web`,
