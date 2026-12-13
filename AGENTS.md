@@ -15,7 +15,7 @@ Cloudflare R2 (book files), Clerk (login), SMTP (email). Don't add other service
   `db.py` (database layer), `cli.py` (migrations), `models/` (tables).
 - `apps/api/alembic/versions/` — migrations, written by hand.
 - `apps/api/tests/` — pytest tests.
-- `apps/web/` — Next.js PWA (not started yet).
+- `apps/web/` — Next.js 16 PWA: `src/app/` (pages), `src/components/`, `src/lib/api.ts` (the only place that calls the API).
 - `docs/PRODUCT.md` — the product plan: features and who it's for. Specs come from here.
 - `docs/specs/` — one spec per feature. No spec = no code.
 - `docs/decisions/` — ADRs: why we chose X.

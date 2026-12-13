@@ -4,6 +4,22 @@ AI: read this before starting. Before `/clear`, run `/handoff` to add an entry.
 
 ---
 
+## 2026-12-13 · feat/ask-question
+- **Done:** Exact page citations (`[p.N]` markers in chunks, `app/ingest.py`). Spec 003: reading
+  progress + bookmarks (`app/routes/reading.py`, 15 tests). Spec 004: the web app (`apps/web`,
+  Next.js 16.5.1 + React 19.3.1 + TypeScript 5.9.3, plain CSS, no other libraries): library,
+  upload, reader, tutor chat with clickable page citations, auto-saved progress, bookmarks, PWA manifest.
+- **State:** API: ruff + 80 tests + gitleaks pass. Web: `tsc` + `next build` pass. Clicked through
+  the whole flow in Chrome against real Neon/OpenAI/Pinecone (API run with `DEV_USER_ID`).
+  Test book `00000000-0000-4000-8000-00000000b002` (user `live_test_user`) is still in Neon/Pinecone;
+  remove with the scratch `live_ingest.py cleanup` or `DELETE /books/{id}`.
+- **Decisions:** bookmark is one click (no label prompt); Next dev badge moved top-right.
+  The hydration warning in dev comes from a Chrome extension (`bis_skin_checked`), not our code.
+  `next dev` writes `apps/web/AGENTS.md` itself; it is committed.
+- **Next step:** user sets `MODEL_CHAT` and R2 keys in `.env`, then a real upload from the UI.
+  Then Clerk (sign-in pages + `setTokenGetter`), then spec 005 (quizzes / chapter summaries) or the daily brief.
+- **Open questions:** add a frontend test library (Vitest/Playwright)? Needs approval.
+
 ## 2026-12-12 · feat/ask-question
 - **Done:** Spec 002 (ask a question): `app/tutor.py` (search + prompt + citation check),
   `clients.chat()`, `app/routes/chat.py` (`POST /books/{id}/ask`,

@@ -4,7 +4,7 @@ Read any book with an AI tutor beside you, plus a daily AI brief.
 
 Monorepo:
 - `apps/api` — FastAPI backend (Python 3.12, uv, SQLAlchemy async, Alembic)
-- `apps/web` — Next.js PWA (coming next)
+- `apps/web` — Next.js 16 PWA (UI only; all logic stays in the API)
 
 Plan: `~/.wibey/plans/readpilot_phase1.plan.md`
 
@@ -65,3 +65,15 @@ uv run python -m app.cli current                # show revision
 cd apps/api && uv run uvicorn app.main:app --reload
 # GET http://localhost:8000/healthz -> {"status":"ok","db":"neon_http"}
 ```
+
+## Run web app
+
+```bash
+cd apps/web && npm install && npm run dev     # http://localhost:3000
+```
+The app calls the API at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
+Until Clerk is set up, run the API with a local user so no login is needed:
+```bash
+cd apps/api && DEV_USER_ID=dev_user uv run uvicorn app.main:app --reload
+```
+Checks: `npm run typecheck` and `npm run build`.
