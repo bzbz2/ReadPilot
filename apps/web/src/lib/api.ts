@@ -62,6 +62,37 @@ export interface QuizQuestion {
   page: number | null;
 }
 
+export interface DueItem {
+  id: string;
+  book_id: string;
+  book_title: string;
+  chapter: string | null;
+  question: string;
+  options: string[];
+  page: number | null;
+  step: number;
+}
+
+export interface ReviewResult {
+  correct: boolean;
+  answer_index: number;
+  explanation: string;
+  page: number | null;
+  step: number;
+  mastered: boolean;
+  next_review_at: string | null;
+}
+
+export interface Stats {
+  books: number;
+  avg_percent: number;
+  streak_days: number;
+  active_today: boolean;
+  due: number;
+  learning: number;
+  mastered: number;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -136,6 +167,16 @@ export const api = {
       method: "POST",
       body: json({ page_start, page_end, count }),
     }),
+
+  saveForReview: (id: string, q: QuizQuestion, chapter?: string | null) =>
+    call<{ id: string; next_review_at: string }>(`/books/${id}/review-items`, {
+      method: "POST",
+      body: json({ ...q, chapter: chapter ?? undefined }),
+    }),
+  dueReviews: () => call<{ due_count: number; items: DueItem[] }>("/reviews/due"),
+  answerReview: (itemId: string, choice: number) =>
+    call<ReviewResult>(`/reviews/${itemId}/answer`, { method: "POST", body: json({ choice }) }),
+  stats: () => call<Stats>("/stats"),
 
   ask: (id: string, question: string, page?: number, conversation_id?: string | null) =>
     call<Answer>(`/books/${id}/ask`, {

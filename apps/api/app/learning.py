@@ -36,10 +36,6 @@ class QuizQuestion(BaseModel):
     page: int | None = None
 
 
-class Quiz(BaseModel):
-    questions: list[QuizQuestion] = Field(min_length=1)
-
-
 class QuizFormatError(Exception):
     """The model's reply was not a valid quiz."""
 
@@ -78,13 +74,22 @@ def quiz_messages(text: str, count: int) -> list[dict[str, str]]:
 
 
 def parse_quiz(raw: str, page_start: int, page_end: int, count: int) -> list[dict[str, Any]]:
-    """Validate the model's JSON. Pages outside the range become None."""
+    """Validate the model's JSON. Malformed questions are skipped; pages outside the range
+    become None. Raises QuizFormatError when no valid question is left."""
     try:
-        quiz = Quiz.model_validate(json.loads(raw))
-    except (json.JSONDecodeError, ValidationError) as e:
+        items = json.loads(raw).get("questions")
+    except (json.JSONDecodeError, AttributeError) as e:
         raise QuizFormatError("The quiz could not be read") from e
+    valid: list[QuizQuestion] = []
+    for item in items if isinstance(items, list) else []:
+        try:
+            valid.append(QuizQuestion.model_validate(item))
+        except ValidationError:
+            continue
+    if not valid:
+        raise QuizFormatError("The quiz could not be read")
     out = []
-    for q in quiz.questions[:count]:
+    for q in valid[:count]:
         d = q.model_dump()
         if d["page"] is not None and not page_start <= d["page"] <= page_end:
             d["page"] = None

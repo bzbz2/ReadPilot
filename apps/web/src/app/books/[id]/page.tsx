@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ChatPanel from "@/components/ChatPanel";
 import LearnPanel from "@/components/LearnPanel";
@@ -11,6 +11,7 @@ const SAVE_DELAY_MS = 1500;
 
 export default function Reader() {
   const { id } = useParams<{ id: string }>();
+  const askedPage = Number(useSearchParams().get("page")); // e.g. a link from a review question
   const [book, setBook] = useState<Book | null>(null);
   const [page, setPage] = useState<number | null>(null);
   const [text, setText] = useState("");
@@ -20,7 +21,7 @@ export default function Reader() {
   const [tab, setTab] = useState<"ask" | "learn">("ask");
   const textBox = useRef<HTMLDivElement>(null);
 
-  // Load the book, where the reader stopped, and their bookmarks.
+  // Load the book, where the reader stopped (or the page in the link), and their bookmarks.
   useEffect(() => {
     (async () => {
       try {
@@ -28,7 +29,8 @@ export default function Reader() {
         setBook(b);
         if (b.status !== "ready") return;
         const [p, m] = await Promise.all([api.getProgress(id), api.listBookmarks(id)]);
-        setPage(Math.min(p.last_page, b.pages_count ?? 1));
+        const start = Number.isInteger(askedPage) && askedPage >= 1 ? askedPage : p.last_page;
+        setPage(Math.min(start, b.pages_count ?? 1));
         setMarks(m);
       } catch (e) {
         setError((e as Error).message);

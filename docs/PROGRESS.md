@@ -4,6 +4,24 @@ AI: read this before starting. Before `/clear`, run `/handoff` to add an entry.
 
 ---
 
+## 2026-12-13 · feat/reviews
+- **Done:** Spec 007 (quiz reviews + progress stats). Migration 0002 (applied to Neon): review
+  columns on `quiz_items`, new `activity_days`. `app/reviews.py` (1/3/7-day schedule, streak),
+  `app/routes/reviews.py` (`POST /books/{id}/review-items`, `GET /reviews/due`,
+  `POST /reviews/{id}/answer`, `GET /stats`); saving progress counts toward the streak.
+  Web: missed quiz questions are saved for review, stats row + "Review N questions" on the home
+  page, `/review` page, reader opens `?page=N`. Fix: a quiz with one malformed question (live:
+  5 options) no longer fails whole; bad questions are skipped.
+- **State:** API: ruff + 140 tests + gitleaks pass. Web: `tsc` + `next build` pass. Live (Neon):
+  save → no duplicate → early answer 409 → due → right → next in 3 days; streak 1. Chrome (API run
+  as `live_test_user` with Clerk vars blanked): stats row, review wrong answer → "tomorrow",
+  p.4 link opens page 4, quiz wrong answer → "Saved for review". Test review data removed.
+- **Decisions:** streak days are UTC. Only wrong answers become review items. `MODEL_CHAT` in
+  `.env` is now `gpt-4.1-mini`. Web runs on port 3002 (`next start`) because an old dev server
+  still holds port 3000.
+- **Next step:** user: email claim in Clerk session token, R2 keys. Then the daily brief (§2.5).
+- **Open questions:** none.
+
 ## 2026-12-13 · feat/email-smtp + feat/clerk-login
 - **Done:** Spec 006. `app/mailer.py` (SMTP via stdlib smtplib, no Resend; 5 tests). Clerk login in
   the web app: `@clerk/nextjs` 7.15.0 (approved), `src/proxy.ts` (all pages need login except

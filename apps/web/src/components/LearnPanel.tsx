@@ -7,7 +7,8 @@ import { api, type Chapter, type QuizQuestion } from "@/lib/api";
 const MAX_PAGES = 50; // same limit as the API
 const CUSTOM = "custom";
 
-type Quiz = { questions: QuizQuestion[]; index: number; picked: number | null; score: number };
+type Saved = "" | "saving" | "saved" | "failed";
+type Quiz = { questions: QuizQuestion[]; index: number; picked: number | null; score: number; saved: Saved };
 
 export default function LearnPanel({
   bookId,
@@ -60,7 +61,7 @@ export default function LearnPanel({
     setQuiz(null);
     try {
       if (kind === "summary") setSummary((await api.summary(bookId, start, end)).summary);
-      else setQuiz({ questions: (await api.quiz(bookId, start, end)).questions, index: 0, picked: null, score: 0 });
+      else setQuiz({ questions: (await api.quiz(bookId, start, end)).questions, index: 0, picked: null, score: 0, saved: "" });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -70,8 +71,17 @@ export default function LearnPanel({
 
   function answer(i: number) {
     if (!quiz || quiz.picked !== null) return;
-    const right = i === quiz.questions[quiz.index].answer_index;
-    setQuiz({ ...quiz, picked: i, score: quiz.score + (right ? 1 : 0) });
+    const question = quiz.questions[quiz.index];
+    const right = i === question.answer_index;
+    setQuiz({ ...quiz, picked: i, score: quiz.score + (right ? 1 : 0), saved: right ? "" : "saving" });
+    if (right) return;
+    // A missed question comes back for review after 1, 3 and 7 days.
+    const at = quiz.index;
+    const chapter = choice !== CUSTOM ? chapters?.[Number(choice)]?.title : null;
+    api
+      .saveForReview(bookId, question, chapter)
+      .then(() => "saved" as const, () => "failed" as const)
+      .then((saved) => setQuiz((cur) => (cur && cur.index === at ? { ...cur, saved } : cur)));
   }
 
   const q = quiz && quiz.index < quiz.questions.length ? quiz.questions[quiz.index] : null;
@@ -160,10 +170,12 @@ export default function LearnPanel({
                     p. {q.page}
                   </button>
                 )}
+                {quiz.saved === "saved" && <div className="saved-note">Saved for review: it comes back tomorrow.</div>}
+                {quiz.saved === "failed" && <div className="saved-note">Couldn't save this for review.</div>}
                 <div className="row" style={{ marginTop: 8 }}>
                   <button
                     className="primary"
-                    onClick={() => setQuiz({ ...quiz, index: quiz.index + 1, picked: null })}
+                    onClick={() => setQuiz({ ...quiz, index: quiz.index + 1, picked: null, saved: "" })}
                   >
                     {quiz.index + 1 < quiz.questions.length ? "Next question" : "See score"}
                   </button>

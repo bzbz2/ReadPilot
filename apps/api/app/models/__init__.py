@@ -9,10 +9,11 @@ from app.models.books import (
     StuckPoint,
 )
 from app.models.brief import Digest, NewsFeedback, NewsItem, Topic, UserTopic
-from app.models.chat import Conversation, Message, QuizItem
+from app.models.chat import ActivityDay, Conversation, Message, QuizItem
 from app.models.users import Subscription, Usage, User
 
 __all__ = [
+    "ActivityDay",
     "Base",
     "Book",
     "Bookmark",

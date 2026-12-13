@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, type Book, type RecentReading } from "@/lib/api";
+import { api, type Book, type RecentReading, type Stats } from "@/lib/api";
 
 const STATUS_LABEL: Record<Book["status"], string> = {
   uploading: "Uploading…",
@@ -14,6 +14,7 @@ const STATUS_LABEL: Record<Book["status"], string> = {
 export default function Library() {
   const [books, setBooks] = useState<Book[] | null>(null);
   const [recent, setRecent] = useState<RecentReading[]>([]);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [over, setOver] = useState(false);
@@ -21,9 +22,10 @@ export default function Library() {
 
   const load = useCallback(async () => {
     try {
-      const [b, r] = await Promise.all([api.listBooks(), api.recentReading()]);
+      const [b, r, s] = await Promise.all([api.listBooks(), api.recentReading(), api.stats()]);
       setBooks(b);
       setRecent(r);
+      setStats(s);
       setError("");
     } catch (e) {
       setError((e as Error).message);
@@ -78,6 +80,34 @@ export default function Library() {
 
   return (
     <main className="container">
+      {stats && stats.books > 0 && (
+        <section className="stats" aria-label="Your progress">
+          <div className="stat">
+            <strong>{stats.streak_days}</strong>
+            <span>day streak{stats.streak_days > 0 && !stats.active_today ? " · read today to keep it" : ""}</span>
+          </div>
+          <div className="stat">
+            <strong>{Math.round(stats.avg_percent)}%</strong>
+            <span>read on average</span>
+          </div>
+          <div className="stat">
+            <strong>{stats.mastered}</strong>
+            <span>topics mastered{stats.learning ? ` · ${stats.learning} learning` : ""}</span>
+          </div>
+          <div className="stat review">
+            {stats.due > 0 ? (
+              <Link href="/review">
+                <button className="primary">
+                  Review {stats.due} question{stats.due === 1 ? "" : "s"}
+                </button>
+              </Link>
+            ) : (
+              <span className="muted">No reviews due</span>
+            )}
+          </div>
+        </section>
+      )}
+
       {lastBook && last && (
         <section className="card continue">
           <div style={{ flex: 1 }}>

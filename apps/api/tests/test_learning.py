@@ -94,3 +94,10 @@ def test_parse_quiz_ok_drops_out_of_range_pages_and_extra_questions() -> None:
 def test_parse_quiz_rejects_bad_output(raw: str) -> None:
     with pytest.raises(learning.QuizFormatError):
         learning.parse_quiz(raw, 1, 5, count=5)
+
+
+def test_parse_quiz_skips_bad_questions_keeps_good_ones() -> None:
+    # Seen live: one question came back with 5 options; the rest of the quiz is still usable.
+    raw = json.dumps({"questions": [_q(2, options=["a", "b", "c", "d", "e"]), _q(3), {"x": 1}]})
+    out = learning.parse_quiz(raw, 1, 5, count=5)
+    assert len(out) == 1 and out[0]["page"] == 3

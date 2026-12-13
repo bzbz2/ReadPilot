@@ -145,3 +145,13 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: 
 /* Login */
 .topbar .account { margin-left: auto; align-self: center; display: flex; }
 .auth-page { display: flex; justify-content: center; padding-top: 48px; }
+
+/* Progress stats + reviews */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.stat strong { font-size: 22px; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat.review { align-items: flex-start; justify-content: center; }
+.review-card { max-width: 640px; margin: 0 auto; }
+.review-card .meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.saved-note { font-size: 13px; color: var(--muted); margin-top: 6px; }

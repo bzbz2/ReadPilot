@@ -49,6 +49,13 @@ class FakeDB:
         self.sql.append(compile_stmt(stmt))
         return self.rowcount
 
+    async def transaction(self, stmts: list[Any]) -> list[list[Any]]:
+        out = []
+        for s in stmts:
+            self.sql.append(compile_stmt(s))
+            out.append([self.ones.pop(0)] if self.ones else [])
+        return out
+
 
 @pytest.fixture
 def db() -> Any:
@@ -85,6 +92,7 @@ def test_save_progress_upserts_with_computed_percent(db: FakeDB) -> None:
     sql, params = db.sql[1]
     assert sql.startswith("INSERT INTO reading_progress") and "ON CONFLICT" in sql
     assert "user_1" in params and "25.0" in params
+    assert db.sql[2][0].startswith("INSERT INTO activity_days")  # counts toward the streak
 
 
 @pytest.mark.parametrize("page", [0, 201])

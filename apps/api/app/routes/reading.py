@@ -13,6 +13,7 @@ from app.auth import CurrentUser
 from app.db import Database, get_db
 from app.models import Bookmark, ReadingProgress
 from app.routes.books import _own_book
+from app.routes.reviews import mark_active
 
 router = APIRouter(tags=["reading"])
 DB = Annotated[Database, Depends(get_db)]
@@ -92,7 +93,8 @@ async def save_progress(book_id: uuid.UUID, body: ProgressIn, user: CurrentUser,
         )
         .returning(ReadingProgress.last_page, ReadingProgress.percent, ReadingProgress.updated_at)
     )
-    return await db.fetch_one(stmt)  # type: ignore[return-value]
+    rows = await db.transaction([stmt, mark_active(user)])
+    return rows[0][0]
 
 
 @router.get("/books/{book_id}/bookmarks", response_model=list[BookmarkOut])
