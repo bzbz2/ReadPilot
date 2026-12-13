@@ -1,8 +1,8 @@
 /**
  * Typed client for the ReadPilot API. The web app holds no business logic: it only calls this.
  *
- * Login: until Clerk is set up, the API runs with DEV_USER_ID and needs no token.
- * When Clerk is added, `setTokenGetter` is given Clerk's getToken and every call sends it.
+ * Login: `AuthBridge` gives `setTokenGetter` Clerk's getToken, so every call sends the session
+ * token. Without a getter (tests, local API with DEV_USER_ID) no token is sent.
  */
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";

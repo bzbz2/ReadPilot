@@ -4,6 +4,21 @@ AI: read this before starting. Before `/clear`, run `/handoff` to add an entry.
 
 ---
 
+## 2026-12-13 · feat/email-smtp + feat/clerk-login
+- **Done:** Spec 006. `app/mailer.py` (SMTP via stdlib smtplib, no Resend; 5 tests). Clerk login in
+  the web app: `@clerk/nextjs` 7.15.0 (approved), `src/proxy.ts` (all pages need login except
+  /sign-in, /sign-up), sign-in/up pages, `UserButton` in the top bar, `AuthBridge` sends the token
+  to the API. `next.config.ts` copies only the two Clerk keys from the root `.env`. API keeps the
+  user's email current when the token has an `email` claim (1 test).
+- **State:** API: ruff + 111 tests + gitleaks pass. Web: `tsc` + `next build` pass. Live: SMTP
+  connect + login OK (nothing sent); in Chrome, signed in with Clerk, `/` → library, API `GET /books`
+  200 with the Clerk token, 401 without. Clerk instance: brave-rhino-682 (development).
+- **Decisions:** Clerk telemetry off. Old `live_test_user` test data is no longer reachable from the
+  app (it belongs to the dev user).
+- **Next step:** user: add the `email` claim in Clerk (Sessions → Customize session token), R2 keys.
+  Then spaced repetition or the daily brief (uses `mailer.send_email`).
+- **Open questions:** none.
+
 ## 2026-12-13 · feat/learning
 - **Done:** Spec 005 (chapter summaries & quizzes). API: chapters from the PDF outline saved to
   `books.toc` (`ingest.extract_toc`), `app/learning.py`, `app/routes/learning.py`

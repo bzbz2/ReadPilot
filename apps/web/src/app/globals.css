@@ -141,3 +141,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: 
 .explain { margin-top: 8px; padding: 10px 12px; background: #f1f0ec; border-radius: 10px; }
 .score { text-align: center; padding: 20px 0; }
 .score .big { font-size: 40px; font-weight: 700; color: var(--brand); }
+
+/* Login */
+.topbar .account { margin-left: auto; align-self: center; display: flex; }
+.auth-page { display: flex; justify-content: center; padding-top: 48px; }

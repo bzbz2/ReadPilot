@@ -106,3 +106,29 @@ async def test_dev_user_ignored_when_clerk_configured(monkeypatch: pytest.Monkey
     with pytest.raises(HTTPException) as e:
         await auth.current_user(_FakeDB())  # type: ignore[arg-type]  # no token
     assert e.value.status_code == 401
+
+
+class _RecordingDB:
+    def __init__(self) -> None:
+        self.sql: list[tuple[str, list[str | None]]] = []
+
+    async def execute(self, stmt: object) -> int:
+        from app.db import compile_stmt
+
+        self.sql.append(compile_stmt(stmt))  # type: ignore[arg-type]
+        return 1
+
+
+async def test_email_saved_when_token_has_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.auth as auth
+
+    monkeypatch.setattr(auth, "_known_users", set())
+    db = _RecordingDB()
+    await auth._ensure_user(db, "user_e1", "")  # type: ignore[arg-type]
+    await auth._ensure_user(db, "user_e1", "reader@example.com")  # type: ignore[arg-type]
+    await auth._ensure_user(db, "user_e1", "reader@example.com")  # type: ignore[arg-type]
+    assert len(db.sql) == 2  # third call is cached
+    assert "DO NOTHING" in db.sql[0][0]
+    sql, params = db.sql[1]
+    assert "ON CONFLICT (id) DO UPDATE SET email" in sql
+    assert "reader@example.com" in params

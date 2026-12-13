@@ -97,13 +97,22 @@ async def current_user(
 
 
 async def _ensure_user(db: Database, user_id: str, email: str) -> None:
-    """Create the users row the first time a user is seen."""
-    if user_id in _known_users:
+    """Create the users row the first time a user is seen; keep the email current when the
+    token carries one (the `email` claim is added in Clerk's session-token settings)."""
+    key = f"{user_id}\n{email}"
+    if key in _known_users:
         return
-    await db.execute(
-        insert(User).values(id=user_id, email=email).on_conflict_do_nothing(index_elements=["id"])
-    )
-    _known_users.add(user_id)
+    stmt = insert(User).values(id=user_id, email=email)
+    if email:
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["id"],
+            set_={"email": stmt.excluded.email},
+            where=User.email != stmt.excluded.email,
+        )
+    else:
+        stmt = stmt.on_conflict_do_nothing(index_elements=["id"])
+    await db.execute(stmt)
+    _known_users.add(key)
 
 
 CurrentUser = Annotated[str, Depends(current_user)]

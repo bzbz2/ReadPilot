@@ -72,8 +72,8 @@ cd apps/api && uv run uvicorn app.main:app --reload
 cd apps/web && npm install && npm run dev     # http://localhost:3000
 ```
 The app calls the API at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
-Until Clerk is set up, run the API with a local user so no login is needed:
-```bash
-cd apps/api && DEV_USER_ID=dev_user uv run uvicorn app.main:app --reload
-```
+Login is Clerk: the web app reads `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`
+from the repo-root `.env`; the API needs `CLERK_ISSUER` and `CLERK_JWKS_URL`. The API accepts
+tokens only from sites in `WEB_ORIGINS` (default `http://localhost:3000`).
+Without Clerk settings the API can run as one local user instead (`DEV_USER_ID=dev_user`).
 Checks: `npm run typecheck` and `npm run build`.
