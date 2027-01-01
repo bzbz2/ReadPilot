@@ -4,6 +4,20 @@ AI: read this before starting. Before `/clear`, run `/handoff` to add an entry.
 
 ---
 
+## 2027-01-01 · feat/book-upload → feat/daily-brief
+- **Done:** R2 keys added by user; live round trip (put/get/delete) on `readpilot-dev` OK.
+  Fast-forwarded `feat/book-upload` to `feat/reviews` (specs 002–007) and pushed it. Security
+  review of `main...feat/book-upload`: no critical/high; medium follow-ups: DEV_USER_ID fallback
+  when only one Clerk setting is set (`auth.py:75`), no per-user OpenAI/upload caps, PDF-bomb
+  limits in `ingest.py`, JWKS refetch on unknown `kid` not rate-limited. Drafted spec 008
+  (daily brief) on `feat/daily-brief`.
+- **State:** `make check` passes (140 tests). PR for `feat/book-upload` not opened yet (`gh`
+  not installed). Spec 008 is a draft waiting for approval.
+- **Decisions:** Daily brief uses fixed RSS feeds (no paid news API) and an hourly GitHub Actions
+  job calling internal routes protected by `INTERNAL_JOB_TOKEN`.
+- **Next step:** user opens the PR and answers the spec 008 questions; then build spec 008.
+- **Open questions:** where the API will be deployed (needed by the GitHub workflow).
+
 ## 2026-12-13 · feat/reviews
 - **Done:** Spec 007 (quiz reviews + progress stats). Migration 0002 (applied to Neon): review
   columns on `quiz_items`, new `activity_days`. `app/reviews.py` (1/3/7-day schedule, streak),
